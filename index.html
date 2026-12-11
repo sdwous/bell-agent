@@ -81,8 +81,8 @@ function series(a){const r=rng(a.seed*7919+13);let v=a.p/(1+a.drift*30),out=[];
 function score(a,s){const mom=(s[29]/s[0]-1)*100;const rets=s.slice(1).map((v,i)=>v/s[i]-1);
  const sd=Math.sqrt(rets.reduce((x,y)=>x+y*y,0)/rets.length)*100;
  const hi=Math.max(...s),dd=(s[29]/hi-1)*100;
- let sc=50+mom*1.15-sd*4.2+dd*.55;sc=Math.max(2,Math.min(98,Math.round(sc)));
- return{mom,sd,dd,sc,verdict:sc>=62?"ACCUMULATE":sc>=45?"WATCH":"AVOID"}}
+ let sc=52+mom*1.3-sd*3.0+dd*.4;sc=Math.max(2,Math.min(98,Math.round(sc)));
+ return{mom,sd,dd,sc,verdict:sc>=55?"ACCUMULATE":sc>=42?"WATCH":"AVOID"}}
 const $=id=>document.getElementById(id),logEl=$("log");
 function log(ph,msg,cls){const d=document.createElement("div");
  d.innerHTML=`<span class="ph">${ph}</span> <span class="${cls||''}">${msg}</span>`;
@@ -113,7 +113,7 @@ async function runCycle(){
   log("SCORE",`${d.a.t} conviction ${d.sc}/100 — momentum ${d.mom>=0?'+':''}${d.mom.toFixed(1)}%, daily vol ${d.sd.toFixed(2)}%, drawdown ${d.dd.toFixed(1)}%`);await sleep(320)}
  const acc=data.filter(d=>d.verdict==="ACCUMULATE").sort((x,y)=>y.sc-x.sc);
  const watch=data.filter(d=>d.verdict==="WATCH");
- let alloc=[],cash=15;
+ let alloc=[],cash=100;
  if(acc.length){const tot=acc.reduce((x,d)=>x+d.sc,0);
   alloc=acc.map(d=>({t:d.a.t,w:Math.min(34,Math.round(d.sc/tot*85))}));
   const sum=alloc.reduce((x,d)=>x+d.w,0);cash=100-sum}
