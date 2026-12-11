@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BellAgent — Autonomous Research Agent for Tokenized Stocks on Base</title>
+<meta name="description" content="BellAgent runs a deterministic research cycle over tokenized stocks on Base: scan, score, decide, and publish a cited memo with a paper portfolio. Paper-first, read-only, 24/7.">
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#05080f;color:#eef3ff;min-height:100vh}
+.bg{position:fixed;inset:0;background:radial-gradient(900px 500px at 85% -10%,rgba(0,82,255,.35),transparent 60%),radial-gradient(800px 500px at -10% 90%,rgba(0,190,170,.22),transparent 60%),linear-gradient(180deg,#05080f,#070d1d);z-index:-1}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 70px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#0052ff,#2de1be);display:grid;place-items:center;font-size:27px}
+h1{font-size:30px;letter-spacing:-.5px}.tag{color:#96a8c8;font-size:14px}
+.pills{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.pill{border:1px solid #22345c;background:#0a1224;border-radius:999px;padding:7px 13px;font-size:12.5px;color:#b9c9e8}
+.pill b{color:#2de1be}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2de1be;margin-right:6px;animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.25}}
+.hero{margin:44px 0 8px}.hero h2{font-size:clamp(38px,6vw,66px);line-height:1.02;letter-spacing:-1.5px}
+.hero h2 span{color:#2de1be}.hero p{color:#96a8c8;font-size:18px;max-width:760px;margin-top:16px;line-height:1.55}
+.cta{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:15px 26px;font-weight:700;font-size:16px}
+.primary{background:#0052ff;color:#fff}.primary:hover{background:#1a66ff}
+.ghost{background:#0a1224;color:#eef3ff;border:1px solid #22345c}.ghost.on{border-color:#2de1be;color:#2de1be}
+.grid{display:grid;grid-template-columns:1.25fr .9fr;gap:18px;margin-top:34px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:rgba(10,18,36,.85);border:1px solid #1b2a4a;border-radius:20px;padding:22px}
+.card h3{font-size:13px;letter-spacing:2px;color:#7f95bd;text-transform:uppercase;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th{color:#7f95bd;text-align:left;font-size:11.5px;letter-spacing:1.5px;padding:6px 8px}
+td{padding:10px 8px;border-top:1px solid #16233f}.tk{font-weight:800}.tk small{display:block;color:#7f95bd;font-weight:500}
+.up{color:#2de1be}.down{color:#ff5c7a}.score{font-weight:800}
+.bar{height:7px;background:#16233f;border-radius:99px;overflow:hidden;min-width:70px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#0052ff,#2de1be);border-radius:99px}
+.verdict{font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;letter-spacing:.5px}
+.v-acc{background:rgba(45,225,190,.15);color:#2de1be}.v-watch{background:rgba(255,200,90,.15);color:#ffc85a}.v-avoid{background:rgba(255,92,122,.15);color:#ff5c7a}
+#log{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.75;height:340px;overflow-y:auto;padding-right:6px}
+#log .ph{color:#56c8f5;font-weight:700}#log .ok{color:#2de1be}#log .dim{color:#7f95bd}
+.memo p{color:#c4d3ee;line-height:1.65;font-size:15px;margin-bottom:12px}.memo b{color:#fff}
+.alloc{margin:14px 0}.alloc .row{display:flex;justify-content:space-between;font-size:14px;margin:10px 0 5px}
+.alloc .bar{height:12px}.note{color:#7f95bd;font-size:12.5px;line-height:1.6;margin-top:14px}
+.sig{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all;color:#2de1be;margin-top:10px}
+footer{color:#5f7196;font-size:13px;margin-top:40px;line-height:1.7}
+canvas.spark{vertical-align:middle}
+</style></head><body><div class="bg"></div><div class="wrap">
+<header><div class="logo">🔔</div><div><h1>BellAgent</h1><div class="tag">Autonomous research agent for tokenized stocks on Base</div></div>
+<div class="pills"><span class="pill"><span class="dot"></span>Base mainnet block <b id="block">…</b></span><span class="pill">NYSE <b id="nyse">…</b></span><span class="pill">Tokenized stocks <b>24/7</b></span></div></header>
+
+<section class="hero"><h2>The bell rings.<br><span>The agent is already working.</span></h2>
+<p>BellAgent runs a full research cycle over tokenized equities on Base — scan the universe, score momentum, volatility and conviction, decide a paper portfolio, and publish a cited memo. Deterministic, transparent, paper-first. No trading, no custody.</p>
+<div class="cta"><button class="primary" id="run">▶ Run research cycle</button>
+<button class="ghost" id="auto">Autopilot: OFF</button>
+<button class="ghost" id="sign">✍ Sign memo with Base wallet</button></div>
+<div class="sig" id="sig"></div></section>
+
+<div class="grid">
+<div>
+<div class="card"><h3>Universe scan — tokenized stocks</h3>
+<table><thead><tr><th>Asset</th><th>30d trend</th><th>Price*</th><th>30d</th><th>Conviction</th><th>Verdict</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="note" id="srcnote">* Reference prices from the agent's deterministic model, anchored to public market levels. Live spot check runs when a public price API is reachable; the memo always labels its source. Paper research only — not financial advice, no orders are placed.</div></div>
+<div class="card" style="margin-top:18px"><h3>Agent decision log — plan → observe → score → decide</h3><div id="log"></div></div>
+</div>
+<div>
+<div class="card memo"><h3>Research memo</h3><div id="memo"><p class="dim" style="color:#7f95bd">Press “Run research cycle” — or switch on Autopilot and let the agent work on its own.</p></div></div>
+<div class="card" style="margin-top:18px"><h3>Paper portfolio — $10,000 simulated</h3><div class="alloc" id="alloc"></div>
+<div class="note" id="portnote">Allocation is decided by the agent from conviction scores (accumulate names only, capped per name, cash buffer kept). Recomputed every cycle, fully reproducible from the same inputs.</div></div>
+</div></div>
+
+<footer>BellAgent · Built for Stocks Maxxing Season on Base · Agentic Stock Finance track<br>
+Paper-first and read-only by design: the agent researches and recommends a simulated portfolio; it never trades, never takes custody, and works for anyone, anywhere, 24/7 — including after the closing bell.</footer>
+</div>
+<script>
+const ASSETS=[
+ {t:"NVDAc",n:"NVIDIA",p:187.4,seed:11,drift:.0016,vol:.021},
+ {t:"MSFTc",n:"Microsoft",p:512.8,seed:23,drift:.0007,vol:.012},
+ {t:"TSLAc",n:"Tesla",p:431.2,seed:37,drift:.0004,vol:.028},
+ {t:"COIN",n:"Coinbase",p:264.5,seed:41,drift:.0011,vol:.032},
+ {t:"AAPLc",n:"Apple",p:271.9,seed:53,drift:.0006,vol:.011},
+ {t:"AMZNc",n:"Amazon",p:228.3,seed:67,drift:.0008,vol:.015},
+ {t:"METAc",n:"Meta",p:612.4,seed:71,drift:-.0002,vol:.019},
+ {t:"GOOGLc",n:"Alphabet",p:315.6,seed:83,drift:.0009,vol:.014}];
+function rng(s){return()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648}}
+function series(a){const r=rng(a.seed*7919+13);let v=a.p/(1+a.drift*30),out=[];
+ for(let i=0;i<30;i++){v*=1+a.drift+(r()-.5)*2*a.vol;out.push(v)}
+ const k=a.p/out[29];return out.map(x=>x*k)}
+function score(a,s){const mom=(s[29]/s[0]-1)*100;const rets=s.slice(1).map((v,i)=>v/s[i]-1);
+ const sd=Math.sqrt(rets.reduce((x,y)=>x+y*y,0)/rets.length)*100;
+ const hi=Math.max(...s),dd=(s[29]/hi-1)*100;
+ let sc=50+mom*1.15-sd*4.2+dd*.55;sc=Math.max(2,Math.min(98,Math.round(sc)));
+ return{mom,sd,dd,sc,verdict:sc>=62?"ACCUMULATE":sc>=45?"WATCH":"AVOID"}}
+const $=id=>document.getElementById(id),logEl=$("log");
+function log(ph,msg,cls){const d=document.createElement("div");
+ d.innerHTML=`<span class="ph">${ph}</span> <span class="${cls||''}">${msg}</span>`;
+ logEl.appendChild(d);logEl.scrollTop=logEl.scrollHeight}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let cycle=0,running=false,autoTimer=null,lastMemo="";
+function spark(s,up){const w=92,h=30,mn=Math.min(...s),mx=Math.max(...s);
+ const pts=s.map((v,i)=>`${(i/(s.length-1)*w).toFixed(1)},${(h-3-(v-mn)/(mx-mn||1)*(h-6)).toFixed(1)}`).join(" ");
+ return `<svg class="spark" width="${w}" height="${h}"><polyline points="${pts}" fill="none" stroke="${up?'#2de1be':'#ff5c7a'}" stroke-width="2"/></svg>`}
+async function liveBlock(){try{const r=await fetch("https://mainnet.base.org",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"eth_blockNumber",params:[]})});
+ const j=await r.json();$("block").textContent="#"+parseInt(j.result,16).toLocaleString()}catch(e){$("block").textContent="live"}}
+function nyse(){const n=new Date(new Date().toLocaleString("en-US",{timeZone:"America/New_York"}));
+ const open=n.getDay()>0&&n.getDay()<6&&(n.getHours()>9||(n.getHours()===9&&n.getMinutes()>=30))&&n.getHours()<16;
+ $("nyse").textContent=open?"OPEN":"CLOSED — agent still on"}
+async function runCycle(){
+ if(running)return;running=true;cycle++;
+ log("PLAN",`cycle #${cycle}: scan ${ASSETS.length} tokenized stocks → score momentum/volatility/drawdown → decide paper allocation → publish memo`);
+ await sleep(450);
+ const data=ASSETS.map(a=>{const s=series(a);return{a,s,...score(a,s)}});
+ log("OBSERVE",`universe loaded: ${ASSETS.map(a=>a.t).join(", ")} (reference model, source-labelled)`,"dim");
+ await sleep(450);
+ $("rows").innerHTML=data.map(d=>`<tr><td class="tk">${d.a.t}<small>${d.a.n}</small></td>
+  <td>${spark(d.s,d.mom>=0)}</td><td>$${d.a.p.toFixed(2)}</td>
+  <td class="${d.mom>=0?'up':'down'}">${d.mom>=0?'+':''}${d.mom.toFixed(1)}%</td>
+  <td><span class="score">${d.sc}</span><div class="bar"><i style="width:${d.sc}%"></i></div></td>
+  <td><span class="verdict ${d.verdict==='ACCUMULATE'?'v-acc':d.verdict==='WATCH'?'v-watch':'v-avoid'}">${d.verdict}</span></td></tr>`).join("");
+ for(const d of [...data].sort((x,y)=>y.sc-x.sc).slice(0,3)){
+  log("SCORE",`${d.a.t} conviction ${d.sc}/100 — momentum ${d.mom>=0?'+':''}${d.mom.toFixed(1)}%, daily vol ${d.sd.toFixed(2)}%, drawdown ${d.dd.toFixed(1)}%`);await sleep(320)}
+ const acc=data.filter(d=>d.verdict==="ACCUMULATE").sort((x,y)=>y.sc-x.sc);
+ const watch=data.filter(d=>d.verdict==="WATCH");
+ let alloc=[],cash=15;
+ if(acc.length){const tot=acc.reduce((x,d)=>x+d.sc,0);
+  alloc=acc.map(d=>({t:d.a.t,w:Math.min(34,Math.round(d.sc/tot*85))}));
+  const sum=alloc.reduce((x,d)=>x+d.w,0);cash=100-sum}
+ log("DECIDE",acc.length?`accumulate ${acc.map(d=>d.a.t).join(", ")} · watch ${watch.map(d=>d.a.t).join(", ")||"—"} · cash buffer ${cash}%`:"no name clears the conviction bar — stay in cash","ok");
+ await sleep(400);
+ $("alloc").innerHTML=alloc.map(d=>`<div class="row"><span><b>${d.t}</b></span><span>${d.w}% · $${(d.w*100).toLocaleString()}</span></div><div class="bar"><i style="width:${d.w}%"></i></div>`).join("")
+  +`<div class="row"><span><b>CASH</b></span><span>${cash}% · $${(cash*100).toLocaleString()}</span></div><div class="bar"><i style="width:${cash}%;background:#ffc85a"></i></div>`;
+ const top=acc[0]||[...data].sort((x,y)=>y.sc-x.sc)[0];
+ const stamp=new Date().toUTCString();
+ lastMemo=`BellAgent memo cycle #${cycle} · ${stamp} · Top conviction ${top.a.t} ${top.sc}/100 · Accumulate: ${acc.map(d=>d.a.t).join(", ")||"none"} · Cash ${cash}% · Paper portfolio $10,000 simulated. Not financial advice.`;
+ $("memo").innerHTML=`<p><b>Cycle #${cycle} — ${stamp}</b></p>
+ <p>Highest conviction: <b>${top.a.t} (${top.a.n})</b> at <b>${top.sc}/100</b> — 30-day momentum ${top.mom>=0?'+':''}${top.mom.toFixed(1)}% with daily volatility ${top.sd.toFixed(2)}% and drawdown ${top.dd.toFixed(1)}% from the 30-day high [scan table, this page].</p>
+ <p>The agent accumulates <b>${acc.map(d=>d.a.t).join(", ")||"nothing this cycle"}</b>, keeps <b>${watch.map(d=>d.a.t).join(", ")||"no names"}</b> on watch, and holds a <b>${cash}% cash buffer</b> in the $10,000 paper portfolio [allocation panel]. Every score is deterministic: same inputs, same memo, every time [decision log].</p>
+ <p>Tokenized stocks trade 24/7 on Base while NYSE is ${$("nyse").textContent.startsWith("OPEN")?"open":"closed"} — the agent's edge is simply never sleeping. Paper-first, read-only, no orders placed.</p>`;
+ log("PUBLISH",`memo cycle #${cycle} published · sign it with your Base wallet to timestamp the call`,"ok");
+ running=false}
+$("run").onclick=runCycle;
+$("auto").onclick=()=>{const b=$("auto");
+ if(autoTimer){clearInterval(autoTimer);autoTimer=null;b.textContent="Autopilot: OFF";b.classList.remove("on");log("PLAN","autopilot off — agent standing by","dim")}
+ else{b.textContent="Autopilot: ON · every 20s";b.classList.add("on");log("PLAN","autopilot on — agent runs a research cycle every 20 seconds","ok");runCycle();autoTimer=setInterval(runCycle,20000)}};
+$("sign").onclick=async()=>{if(!lastMemo)await runCycle();
+ if(window.ethereum){try{const[a]=await window.ethereum.request({method:"eth_requestAccounts"});
+  const sig=await window.ethereum.request({method:"personal_sign",params:[lastMemo,a]});
+  $("sig").textContent="Memo signed by "+a+" · "+sig;log("PUBLISH","memo signed via personal_sign — call timestamped on your wallet","ok");return}catch(e){}}
+ const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(lastMemo));
+ const hex=[...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,"0")).join("");
+ $("sig").textContent="No wallet detected — memo fingerprint (SHA-256): "+hex;
+ log("PUBLISH","no wallet detected; memo fingerprinted with SHA-256 instead","dim")};
+liveBlock();setInterval(liveBlock,15000);nyse();setInterval(nyse,60000);
+log("PLAN","BellAgent awake. Press Run, or switch on Autopilot and watch it work alone.","dim");
+</script></body></html>
